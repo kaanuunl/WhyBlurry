@@ -16,7 +16,7 @@ final class Store: ObservableObject {
 
     private var keeper: KeepSharp
     private var checkTask: Task<Void, Never>?
-    /// A correction is waiting for a full screen app to go away.
+    /// A correction is waiting for a game or a full screen app to go away.
     private var isPostponed = false
 
     var isSharp: Bool { displays.allSatisfy(\.isSharp) }
@@ -44,7 +44,9 @@ final class Store: ObservableObject {
         defer { isBusy = false }
 
         let worked = await Monitors.apply(modeID: fix.modeID, link: fix.link, to: display.id)
-        let keep = worked ? await ConfirmPanel.ask(about: display.name) : false
+        let looksTheSame = fix.modeID == nil && fix.link == display.link
+        var keep = worked
+        if worked, !looksTheSame { keep = await ConfirmPanel.ask(about: display.name) }
         if keep {
             if let link = fix.link {
                 keeper.chosen[display.uuid] = link
@@ -72,7 +74,8 @@ final class Store: ObservableObject {
                 Task { @MainActor in self?.check() }
             }
         }
-        for name in [NSWorkspace.didActivateApplicationNotification, NSWorkspace.activeSpaceDidChangeNotification] {
+        for name in [NSWorkspace.didActivateApplicationNotification, NSWorkspace.didTerminateApplicationNotification,
+                     NSWorkspace.activeSpaceDidChangeNotification] {
             center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
                 Task { @MainActor in if self?.isPostponed == true { self?.check() } }
             }
@@ -87,7 +90,7 @@ final class Store: ObservableObject {
             guard !Task.isCancelled, !isBusy else { return }
             refresh()
             guard keepsSharp else { return }
-            isPostponed = FullScreen.isInFront
+            isPostponed = Busy.isNow
             guard !isPostponed else { return }
             isBusy = true
             defer { isBusy = false }

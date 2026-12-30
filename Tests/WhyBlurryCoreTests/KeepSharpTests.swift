@@ -47,6 +47,24 @@ final class KeepSharpTests: XCTestCase {
         XCTAssertNotNil(keep.correction(for: blurry, now: start.addingTimeInterval(310)))
     }
 
+    func testMakesForcedRGBLast() {
+        var keep = KeepSharp(), forced = display(rgb8, offers: [ycc, rgb8])
+        forced.preferred = ycc
+        XCTAssertEqual(keep.correction(for: forced), rgb8)
+        forced.preferred = rgb8
+        XCTAssertNil(keep.correction(for: forced))
+    }
+
+    func testKnowsGames() {
+        XCTAssertTrue(isGame(["LSApplicationCategoryType": "public.app-category.games"]))
+        XCTAssertTrue(isGame(["LSApplicationCategoryType": "public.app-category.action-games"]))
+        XCTAssertTrue(isGame(["LSSupportsGameMode": true]))
+        XCTAssertTrue(isGame(["GCSupportsGameMode": true]))
+        XCTAssertFalse(isGame(["LSApplicationCategoryType": "public.app-category.games", "GCSupportsGameMode": false, "LSUIElement": true]))
+        XCTAssertFalse(isGame(["LSApplicationCategoryType": "public.app-category.productivity"]))
+        XCTAssertFalse(isGame([:]))
+    }
+
     func testReportHasNoIds() {
         let text = report([display(ycc, offers: [ycc, rgb8])], system: "macOS 15")
         XCTAssertTrue(text.contains("Could be sharper"))

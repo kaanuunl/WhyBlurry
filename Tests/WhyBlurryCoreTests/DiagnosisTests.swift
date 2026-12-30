@@ -37,6 +37,20 @@ final class DiagnosisTests: XCTestCase {
         XCTAssertNil(found?.fix?.modeID)
     }
 
+    func testNoticesRGBThatWillNotLast() {
+        var forced = display(fullHD, links: [1: [ycc422, rgb8]], link: rgb8)
+        forced.preferred = ycc422
+        let found = finding(.temporary, forced)
+        XCTAssertEqual(found?.severity, .tip)
+        XCTAssertEqual(found?.fix?.link, rgb8)
+        XCTAssertTrue(forced.isSharp, "it is sharp right now")
+
+        forced.preferred = rgb8
+        XCTAssertNil(finding(.temporary, forced))
+        forced.preferred = nil
+        XCTAssertNil(finding(.temporary, forced))
+    }
+
     func testFullRangeBeatsDepth() {
         let deepLimited = Link(bits: 10, fullRange: false, encoding: .rgb)
         let found = finding(.sharedColor, display(fullHD, links: [1: [ycc422, deepLimited, rgb8]], link: ycc422))

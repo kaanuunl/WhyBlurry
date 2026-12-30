@@ -1,8 +1,19 @@
 import AppKit
+import WhyBlurryCore
 
-/// Switching a monitor makes it go black for a moment, which is no fun in the middle of a game or a film.
-enum FullScreen {
-    static var isInFront: Bool {
+/// Switching a monitor makes it go black for a moment and can freeze a game,
+/// so nothing is switched by itself while one is running or an app is full screen.
+enum Busy {
+    static var isNow: Bool { isGameRunning || isFullScreenInFront }
+
+    /// Also true when the game is in the background, because it still notices.
+    static var isGameRunning: Bool {
+        NSWorkspace.shared.runningApplications.contains { app in
+            app.activationPolicy == .regular && app.bundleURL.flatMap { Bundle(url: $0)?.infoDictionary }.map(isGame) == true
+        }
+    }
+
+    static var isFullScreenInFront: Bool {
         guard let app = NSWorkspace.shared.frontmostApplication, app.bundleIdentifier != "com.apple.finder",
               let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]]
         else { return false }

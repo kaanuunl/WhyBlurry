@@ -7,7 +7,7 @@ public struct Fix: Hashable, Sendable {
 
 public struct Finding: Identifiable, Hashable, Sendable {
     public enum Kind: String, Sendable {
-        case sharedColor, ycbcr, limitedRange, colorDepth
+        case sharedColor, temporary, ycbcr, limitedRange, colorDepth
         case belowNative, shrunk, standardText, lowDensity, refreshRate, cable
     }
 
@@ -79,6 +79,12 @@ private func color(_ display: Display) -> Finding? {
         return finding(link.isHDR
             ? "\(why) macOS offers nothing better while HDR is on. Turn HDR off in System Settings for sharper text."
             : "\(why) macOS offers nothing better on this connection. Try another cable, port or adapter.", nil)
+    }
+    if let preferred = display.preferred, preferred.encoding.sharesColor, preferred.isHDR == link.isHDR {
+        return Finding(kind: .temporary, severity: .tip, title: "This will not last",
+                       detail: "Another app switched this monitor to \(link.encoding.name). macOS still prefers \(preferred.encoding.name) and "
+                           + "goes back to it after sleep, or when a game changes the resolution.",
+                       fix: Fix(label: "Make it stick", link: link))
     }
     if link.encoding == .ycbcr444 {
         return Finding(kind: .ycbcr, severity: .tip, title: "Color goes out as YCbCr",

@@ -15,6 +15,7 @@ Plug a good monitor into a Mac and text can still look worse than it should. Oft
 | | Fix |
 |---|---|
 | Compressed color (YCbCr 4:2:2 or 4:2:0) | Switches to RGB, at a lower refresh rate if the cable has no room |
+| RGB that another app forced, which macOS drops after sleep or in a game | Makes it stick |
 | The picture is smaller than the panel and gets stretched | Switches to the panel's own resolution |
 | Smoother text (HiDPI) is available at the same size | Turns it on |
 | Limited color range, YCbCr 4:4:4, 8-bit color | Switches when something better is offered |
@@ -23,7 +24,9 @@ Plug a good monitor into a Mac and text can still look worse than it should. Oft
 
 Every fix asks if the picture looks good. If you don't answer in 15 seconds, it goes back, so a black screen fixes itself.
 
-**Keep it sharp after sleep** puts the signal back when macOS changes it. It waits while an app is full screen, so it won't black out your game.
+**In games:** the fix is saved as macOS's own choice, so it stays when a game changes the resolution.
+
+**Keep it sharp after sleep** puts the signal back if macOS changes it anyway. It never touches the monitor while a game is running or an app is full screen.
 
 ## Install
 
@@ -48,7 +51,7 @@ It never connects to the internet and doesn't need your password.
 - Two identical monitors without serial numbers can't be told apart, so the signal shown for them may be off.
 - A 27-inch 1080p monitor will never look like a MacBook screen. The app tells you when that's the reason.
 
-From the terminal, `WhyBlurry.app/Contents/MacOS/WhyBlurry --report` prints the same report.
+From the terminal, `WhyBlurry.app/Contents/MacOS/WhyBlurry --report` prints the same report, and `--open-at-login` turns that on.
 
 ## Thanks
 

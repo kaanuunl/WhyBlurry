@@ -21,7 +21,7 @@ struct MenuView: View {
             }
             Divider()
             Toggle("Keep it sharp after sleep", isOn: $store.keepsSharp)
-                .help("Puts the color signal back when macOS changes it. Waits while an app is full screen.")
+                .help("Puts the color signal back when macOS changes it. Waits while a game is running or an app is full screen.")
             Toggle("Open at login", isOn: Binding(get: { store.opensAtLogin }, set: { store.opensAtLogin = $0 }))
             HStack {
                 Button("Copy report") { store.copyReport() }

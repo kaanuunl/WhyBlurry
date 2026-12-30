@@ -29,7 +29,7 @@ enum Monitors {
         let name = NSScreen.screens.first { $0.displayID == id }?.localizedName ?? "Monitor \(vendor)-\(product)"
         let matching = cables.filter { $0.product == product && $0.name == name }
         return Display(id: id, uuid: uuid(id), name: name, mode: mode, modes: modes.contains(mode) ? modes : modes + [mode],
-                       links: links, link: Framebuffer.link(id) ?? now.current,
+                       links: links, link: Framebuffer.link(id) ?? now.current, preferred: now.current,
                        // Two monitors of the same model look alike here, so name the cable only when there is no doubt.
                        cable: matching.count == 1 ? matching[0].cable : nil,
                        widthMM: CGDisplayScreenSize(id).width)
@@ -60,12 +60,14 @@ enum Monitors {
                   await settled({ CGDisplayCopyDisplayMode(id)?.ioDisplayModeID == modeID }) else { return false }
         }
         guard let link else { return true }
-        func current() -> Link? {
-            Framebuffer.link(id) ?? CGDisplayCopyDisplayMode(id).flatMap { SkyLight.links(id, mode: $0.ioDisplayModeID).current }
+        // Both have to agree. When only the hardware does, macOS switches back at the next chance.
+        func isDone() -> Bool {
+            guard let mode = CGDisplayCopyDisplayMode(id) else { return false }
+            return SkyLight.links(id, mode: mode.ioDisplayModeID).current == link && (Framebuffer.link(id) ?? link) == link
         }
-        if current() == link { return true }
+        if isDone() { return true }
         guard SkyLight.set(link, on: id) else { return false }
-        return await settled { current() == link }
+        return await settled(isDone)
     }
 
     private static func settled(_ done: () -> Bool) async -> Bool {

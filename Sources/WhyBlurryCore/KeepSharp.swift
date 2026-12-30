@@ -25,9 +25,9 @@ public struct KeepSharp {
         guard let link = display.link else { return nil }
         if let wanted = chosen[display.uuid], wanted.isHDR == link.isHDR,
            display.links[display.mode.id, default: []].contains(wanted) {
-            return wanted == link ? nil : wanted
+            return wanted == link && (display.preferred ?? link) == link ? nil : wanted
         }
-        guard let fix = diagnose(display).first(where: { $0.kind == .sharedColor })?.fix, fix.modeID == nil else { return nil }
+        guard let fix = diagnose(display).first(where: { $0.kind == .sharedColor || $0.kind == .temporary })?.fix, fix.modeID == nil else { return nil }
         return fix.link
     }
 }

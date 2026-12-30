@@ -100,13 +100,16 @@ public struct Display: Identifiable, Sendable {
     public var modes: [Mode]
     /// What can be sent in each mode, by mode id.
     public var links: [Int32: [Link]]
+    /// What is going out right now.
     public var link: Link?
+    /// What macOS goes back to when the monitor wakes up or changes its resolution.
+    public var preferred: Link?
     public var cable: Cable?
     /// Width of the panel in millimetres, 0 when the monitor does not say.
     public var widthMM: Double
 
     public init(id: UInt32, uuid: String, name: String, mode: Mode, modes: [Mode], links: [Int32: [Link]] = [:],
-                link: Link? = nil, cable: Cable? = nil, widthMM: Double = 0) {
+                link: Link? = nil, preferred: Link? = nil, cable: Cable? = nil, widthMM: Double = 0) {
         self.id = id
         self.uuid = uuid
         self.name = name
@@ -114,6 +117,7 @@ public struct Display: Identifiable, Sendable {
         self.modes = modes
         self.links = links
         self.link = link
+        self.preferred = preferred
         self.cable = cable
         self.widthMM = widthMM
     }
