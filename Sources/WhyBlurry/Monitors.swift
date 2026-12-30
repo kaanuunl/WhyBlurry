@@ -48,6 +48,13 @@ enum Monitors {
 
     /// Switches a monitor and waits until macOS reports the new state.
     static func apply(modeID: Int32?, link: Link?, to id: CGDirectDisplayID) async -> Bool {
+        let profile = ColorProfile.picked(for: id)
+        let worked = await change(modeID: modeID, link: link, on: id)
+        if let profile { Task { await ColorProfile.carryOver(profile, to: id) } }
+        return worked
+    }
+
+    private static func change(modeID: Int32?, link: Link?, on id: CGDirectDisplayID) async -> Bool {
         if let modeID, CGDisplayCopyDisplayMode(id)?.ioDisplayModeID != modeID {
             guard let mode = systemModes(id).first(where: { $0.ioDisplayModeID == modeID }) else { return false }
             var configuration: CGDisplayConfigRef?

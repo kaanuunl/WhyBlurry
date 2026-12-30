@@ -26,6 +26,8 @@ Every fix asks if the picture looks good. If you don't answer in 15 seconds, it 
 
 **In games:** the fix is saved as macOS's own choice, so it stays when a game changes the resolution.
 
+**Your color profile stays.** macOS keeps a separate one for RGB and YCbCr, so WhyBlurry takes yours along when it switches.
+
 **Keep it sharp after sleep** puts the signal back if macOS changes it anyway. It never touches the monitor while a game is running or an app is full screen.
 
 ## Install
