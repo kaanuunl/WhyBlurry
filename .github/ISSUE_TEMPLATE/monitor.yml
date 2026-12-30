@@ -1,0 +1,15 @@
+name: My monitor
+description: It says something wrong, or a fix did not work
+body:
+  - type: textarea
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Report
+      description: Click "Copy report" in the menu and paste it here. It has no serial numbers in it.
+      render: text
+    validations:
+      required: true
